@@ -3,8 +3,8 @@ library flutter_svg_provider;
 import 'dart:io';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -72,7 +72,8 @@ class Svg extends ImageProvider<SvgImageKey> {
 
   @override
   Future<SvgImageKey> obtainKey(ImageConfiguration configuration) {
-    final Color color = this.color ?? Colors.transparent;
+    const Color transparent = Color(0x00000000);
+    final Color color = this.color ?? transparent;
     final double scale = this.scale ?? configuration.devicePixelRatio ?? 1.0;
     final double logicWidth = size?.width ?? configuration.size?.width ?? 100;
     final double logicHeight =
@@ -151,12 +152,13 @@ class Svg extends ImageProvider<SvgImageKey> {
   @override
   String toString() => '$runtimeType(${describeIdentity(path)})';
 
-  // Running on web with Colors.transparent may throws the exception `Expected a value of type 'SkDeletable', but got one of type 'Null'`.
-  static Color getFilterColor(color) {
-    if (kIsWeb && color == Colors.transparent) {
+  // Running on web with a transparent color may throw the exception `Expected a value of type 'SkDeletable', but got one of type 'Null'`.
+  static Color getFilterColor(Color? color) {
+    const Color transparent = Color(0x00000000);
+    if (kIsWeb && color == transparent) {
       return const Color(0x01ffffff);
     } else {
-      return color ?? Colors.transparent;
+      return color ?? transparent;
     }
   }
 }
@@ -222,8 +224,8 @@ class SvgImageKey {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(path, pixelWidth, pixelHeight, scale, source, httpHeaders, svgGetter, color);
+  int get hashCode => Object.hash(path, pixelWidth, pixelHeight, scale, source,
+      httpHeaders, svgGetter, color);
 
   @override
   String toString() => '${objectRuntimeType(this, 'SvgImageKey')}'
