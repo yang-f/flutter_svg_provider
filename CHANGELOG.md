@@ -79,3 +79,11 @@
 ## [1.0.7] - 2023.12.16
 
 - Bump to 1.0.7
+
+## [1.0.8] - 2027.1.1
+
+- Upgrade flutter_svg to 2.1.0
+- Add http headers support for network SVG
+- Add raw SVG string support
+- Fix color tinting and memory leaks
+- Fix static analysis issues
