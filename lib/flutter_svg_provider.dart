@@ -2,7 +2,7 @@ library flutter_svg_provider;
 
 import 'dart:io';
 import 'dart:async';
-import 'dart:ui' as ui show Picture, PictureRecorder;
+import 'dart:ui' as ui show PictureRecorder;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
@@ -142,36 +142,38 @@ class Svg extends ImageProvider<SvgImageKey> {
       clipViewbox: false,
     );
 
-    ui.Picture? tintedPicture;
     try {
-      var picture = pictureInfo.picture;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      if (pictureInfo.size.width > 0 && pictureInfo.size.height > 0) {
+        canvas.scale(
+          key.pixelWidth / pictureInfo.size.width,
+          key.pixelHeight / pictureInfo.size.height,
+        );
+      }
       if (tintColor != null) {
-        final recorder = ui.PictureRecorder();
-        final canvas = Canvas(recorder);
         canvas.saveLayer(
           Offset.zero & pictureInfo.size,
           Paint()..colorFilter = ColorFilter.mode(tintColor, BlendMode.srcIn),
         );
-        canvas.drawPicture(pictureInfo.picture);
-        canvas.restore();
-        tintedPicture = recorder.endRecording();
-        picture = tintedPicture;
       }
-
-      final image = kIsWeb
-          ? await picture.toImage(
-              pictureInfo.size.width.round(),
-              pictureInfo.size.height.round(),
-            )
-          : picture.toImageSync(
-              pictureInfo.size.width.round(),
-              pictureInfo.size.height.round(),
-            );
-      return ImageInfo(
-        image: image,
-      );
+      canvas.drawPicture(pictureInfo.picture);
+      if (tintColor != null) {
+        canvas.restore();
+      }
+      final picture = recorder.endRecording();
+      try {
+        final image = kIsWeb
+            ? await picture.toImage(key.pixelWidth, key.pixelHeight)
+            : picture.toImageSync(key.pixelWidth, key.pixelHeight);
+        return ImageInfo(
+          image: image,
+          scale: key.scale,
+        );
+      } finally {
+        picture.dispose();
+      }
     } finally {
-      tintedPicture?.dispose();
       // Dispose of the Picture to release resources
       pictureInfo.picture.dispose();
     }
