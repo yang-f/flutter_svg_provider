@@ -79,8 +79,7 @@ class Svg extends ImageProvider<SvgImageKey> {
 
   @override
   Future<SvgImageKey> obtainKey(ImageConfiguration configuration) {
-    const Color transparent = Color(0x00000000);
-    final Color color = this.color ?? transparent;
+    final Color? color = this.color;
     final double scale = this.scale ?? configuration.devicePixelRatio ?? 1.0;
     final double logicWidth = size?.width ?? configuration.size?.width ?? 100;
     final double logicHeight =
@@ -104,7 +103,7 @@ class Svg extends ImageProvider<SvgImageKey> {
   @override
   ImageStreamCompleter loadImage(SvgImageKey key, ImageDecoderCallback decode) {
     return OneFrameImageStreamCompleter(
-      _loadAsync(key, getFilterColor(color), color),
+      _loadAsync(key, getFilterColor(key.color), key.color),
     );
   }
 

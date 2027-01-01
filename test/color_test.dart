@@ -66,4 +66,27 @@ void main() {
     expect(bytes.getUint8(center + 2), 0);
     expect(bytes.getUint8(center + 3), 255);
   });
+
+  test('distinguishes omitted color from transparent color in image key',
+      () async {
+    const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>';
+    const config = ImageConfiguration(
+      size: Size(10, 10),
+      devicePixelRatio: 1,
+    );
+    final noColorKey = await const Svg(
+      svg,
+      source: SvgSource.raw,
+      size: Size(10, 10),
+    ).obtainKey(config);
+    final transparentKey = await const Svg(
+      svg,
+      source: SvgSource.raw,
+      size: Size(10, 10),
+      color: Color(0x00000000),
+    ).obtainKey(config);
+
+    expect(noColorKey, isNot(equals(transparentKey)));
+  });
 }
