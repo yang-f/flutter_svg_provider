@@ -45,6 +45,11 @@ class Svg extends ImageProvider<SvgImageKey> {
   /// Source of svg image
   final SvgSource source;
 
+  /// Package name used to load an asset SVG.
+  ///
+  /// Only used when [source] is [SvgSource.asset].
+  final String? package;
+
   /// Http headers to access network svg
   /// Only for network svg
   final Map<String, String>? httpHeaders;
@@ -66,6 +71,7 @@ class Svg extends ImageProvider<SvgImageKey> {
     this.scale,
     this.color,
     this.source = SvgSource.asset,
+    this.package,
     this.httpHeaders,
     this.svgGetter,
   });
@@ -85,6 +91,7 @@ class Svg extends ImageProvider<SvgImageKey> {
         scale: scale,
         color: color,
         source: source,
+        package: package,
         httpHeaders: httpHeaders,
         pixelWidth: (logicWidth * scale).round(),
         pixelHeight: (logicHeight * scale).round(),
@@ -111,7 +118,10 @@ class Svg extends ImageProvider<SvgImageKey> {
       case SvgSource.network:
         return await http.read(Uri.parse(key.path), headers: key.httpHeaders);
       case SvgSource.asset:
-        return await rootBundle.loadString(key.path);
+        final assetPath = key.package == null
+            ? key.path
+            : 'packages/${key.package}/${key.path}';
+        return await rootBundle.loadString(assetPath);
       case SvgSource.file:
         return await File(key.path).readAsString();
       case SvgSource.raw:
@@ -171,6 +181,7 @@ class SvgImageKey {
     required this.pixelHeight,
     required this.scale,
     required this.source,
+    this.package,
     this.httpHeaders,
     this.color,
     this.svgGetter,
@@ -192,6 +203,11 @@ class SvgImageKey {
 
   /// Image source.
   final SvgSource source;
+
+  /// Package name used to load an asset SVG.
+  ///
+  /// Only used when [source] is [SvgSource.asset].
+  final String? package;
 
   /// Http headers to access network svg
   /// Only for network svg
@@ -218,6 +234,7 @@ class SvgImageKey {
         other.pixelHeight == pixelHeight &&
         other.scale == scale &&
         other.source == source &&
+        other.package == package &&
         mapEquals(other.httpHeaders, httpHeaders) && // Compare httpHeaders
         other.svgGetter == svgGetter &&
         other.color == color;
@@ -225,9 +242,9 @@ class SvgImageKey {
 
   @override
   int get hashCode => Object.hash(path, pixelWidth, pixelHeight, scale, source,
-      httpHeaders, svgGetter, color);
+      package, httpHeaders, svgGetter, color);
 
   @override
   String toString() => '${objectRuntimeType(this, 'SvgImageKey')}'
-      '(path: "$path", pixelWidth: $pixelWidth, pixelHeight: $pixelHeight, color: $color, scale: $scale, source: $source, httpHeaders: $httpHeaders)';
+      '(path: "$path", pixelWidth: $pixelWidth, pixelHeight: $pixelHeight, color: $color, scale: $scale, source: $source, package: $package, httpHeaders: $httpHeaders)';
 }
