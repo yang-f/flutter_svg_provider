@@ -2,7 +2,6 @@ library flutter_svg_provider;
 
 import 'dart:io';
 import 'dart:async';
-import 'dart:ui' as ui show Image;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
