@@ -87,3 +87,11 @@
 - Add raw SVG string support
 - Fix color tinting and memory leaks
 - Fix static analysis issues
+
+## [1.0.9] - 2027.1.1
+
+- Add `package` parameter support for asset SVGs
+- Apply color tinting to explicit SVG fills and strokes
+- Rasterize SVG at the requested pixel dimensions and preserve display scale
+- Keep omitted and transparent colors distinct in image cache keys
+- Expand example demo and widget tests
