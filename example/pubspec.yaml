@@ -21,6 +21,8 @@ publish_to: none
 dependencies:
   flutter_svg_provider:
     path: ../
+  demo_assets:
+    path: packages/demo_assets
   flutter:
     sdk: flutter
 
