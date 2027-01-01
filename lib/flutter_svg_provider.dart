@@ -2,6 +2,7 @@ library flutter_svg_provider;
 
 import 'dart:io';
 import 'dart:async';
+import 'dart:ui' as ui show Picture, PictureRecorder;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
@@ -96,7 +97,7 @@ class Svg extends ImageProvider<SvgImageKey> {
   @override
   ImageStreamCompleter loadImage(SvgImageKey key, ImageDecoderCallback decode) {
     return OneFrameImageStreamCompleter(
-      _loadAsync(key, getFilterColor(color)),
+      _loadAsync(key, getFilterColor(color), color),
     );
   }
 
@@ -119,7 +120,11 @@ class Svg extends ImageProvider<SvgImageKey> {
     }
   }
 
-  static Future<ImageInfo> _loadAsync(SvgImageKey key, Color color) async {
+  static Future<ImageInfo> _loadAsync(
+    SvgImageKey key,
+    Color color,
+    Color? tintColor,
+  ) async {
     final rawSvg = await _getSvgString(key);
     final pictureInfo = await vg.loadPicture(
       SvgStringLoader(rawSvg, theme: SvgTheme(currentColor: color)),
@@ -127,13 +132,28 @@ class Svg extends ImageProvider<SvgImageKey> {
       clipViewbox: false,
     );
 
+    ui.Picture? tintedPicture;
     try {
+      var picture = pictureInfo.picture;
+      if (tintColor != null) {
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder);
+        canvas.saveLayer(
+          Offset.zero & pictureInfo.size,
+          Paint()..colorFilter = ColorFilter.mode(tintColor, BlendMode.srcIn),
+        );
+        canvas.drawPicture(pictureInfo.picture);
+        canvas.restore();
+        tintedPicture = recorder.endRecording();
+        picture = tintedPicture;
+      }
+
       final image = kIsWeb
-          ? await pictureInfo.picture.toImage(
+          ? await picture.toImage(
               pictureInfo.size.width.round(),
               pictureInfo.size.height.round(),
             )
-          : pictureInfo.picture.toImageSync(
+          : picture.toImageSync(
               pictureInfo.size.width.round(),
               pictureInfo.size.height.round(),
             );
@@ -141,6 +161,7 @@ class Svg extends ImageProvider<SvgImageKey> {
         image: image,
       );
     } finally {
+      tintedPicture?.dispose();
       // Dispose of the Picture to release resources
       pictureInfo.picture.dispose();
     }
